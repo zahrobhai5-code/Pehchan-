@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>پہچان — Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600&family=Cinzel:wght@600&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<style>
+:root{
+  --bg:#05080b;--c1:#090d11;--c2:#0f1318;--c3:#161c22;--c4:#1e2730;--c5:#2a3540;
+  --gold:#d4a848;--gold2:#f0c060;--gb:rgba(212,168,72,.1);--g2:rgba(212,168,72,.2);
+  --teal:#0ea5e9;--teal2:#38bdf8;--tb:rgba(14,165,233,.1);
+  --gr:#22c55e;--grb:rgba(34,197,94,.1);
+  --rd:#ef4444;--rdb:rgba(239,68,68,.1);
+  --or:#f97316;--orb:rgba(249,115,22,.1);
+  --t1:#f0f6fc;--t2:#8b949e;--t3:#484f58;
+  --bdr:rgba(30,39,48,.9);--bdr2:rgba(212,168,72,.2);
+  --r:11px;--r2:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;font-family:"Noto Sans Arabic",sans-serif;background:var(--bg);color:var(--t1);direction:rtl;overflow:hidden}
+
+/* AUTH */
+#auth-scr{position:fixed;inset:0;z-index:99;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:18px}
+.ac{background:var(--c1);border:1.5px solid var(--bdr2);border-radius:14px;padding:24px 20px;max-width:310px;width:100%;text-align:center}
+.ac-ico{font-size:2rem;margin-bottom:7px;filter:drop-shadow(0 0 10px rgba(212,168,72,.4))}
+.ac-t{font-family:"Cinzel",serif;font-size:1.1rem;font-weight:600;background:linear-gradient(135deg,var(--gold2),var(--teal2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:2px;margin-bottom:3px}
+.ac-sub{font-family:"Noto Nastaliq Urdu",serif;font-size:.78rem;color:var(--t3);margin-bottom:16px;line-height:1.8}
+.gb{width:100%;padding:11px;background:#fff;border:1px solid #dadce0;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-family:"Noto Nastaliq Urdu",serif;font-size:.84rem;font-weight:600;color:#3c4043;transition:all .15s}
+.gb:hover{background:#f8f9fa;transform:translateY(-1px)}
+.err{background:var(--rdb);border:1px solid rgba(239,68,68,.3);border-radius:7px;padding:7px 10px;font-size:.7rem;color:var(--rd);font-family:"Noto Nastaliq Urdu",serif;margin-top:8px;display:none}
+
+/* APP */
+#app{position:fixed;inset:0;display:none;flex-direction:column}
+#app.on{display:flex}
+
+/* TOPBAR */
+#tb{height:44px;background:rgba(5,8,11,.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--bdr);display:flex;align-items:center;padding:0 12px;gap:8px;flex-shrink:0}
+.tb-t{font-family:"Cinzel",serif;font-size:.8rem;font-weight:600;background:linear-gradient(135deg,var(--gold2),var(--teal2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:1px}
+.adm-badge{background:var(--gb);border:1px solid var(--bdr2);border-radius:12px;padding:2px 9px;font-size:.62rem;color:var(--gold2)}
+.tb-r{margin-left:auto;display:flex;gap:5px;align-items:center}
+.tb-nm{font-size:.65rem;color:var(--t2);max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib{width:30px;height:30px;background:var(--c2);border:1px solid var(--bdr);border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.8rem;color:var(--t2);transition:all .13s}
+.ib:hover{border-color:var(--gold);color:var(--gold2)}
+
+/* BODY */
+#body{display:flex;flex:1;overflow:hidden}
+
+/* SIDEBAR */
+#sb{width:52px;background:var(--c1);border-left:1px solid var(--bdr);display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:3px;flex-shrink:0}
+.sbb{width:40px;height:40px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .14s;color:var(--t3);font-size:.95rem;gap:1px;border:1px solid transparent}
+.sbb span{font-size:.42rem;font-family:"Noto Sans Arabic",sans-serif}
+.sbb:hover{background:var(--c2);color:var(--t2)}
+.sbb.on{background:var(--gb);border-color:var(--bdr2);color:var(--gold2)}
+.sb-d{width:26px;height:1px;background:var(--bdr);margin:2px 0}
+
+/* CONTENT */
+#content{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.pane{display:none;flex-direction:column;height:100%;overflow:hidden}
+.pane.on{display:flex}
+.ph{padding:10px 12px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:7px;flex-shrink:0}
+.ph-t{font-family:"Noto Nastaliq Urdu",serif;font-size:.9rem;color:var(--gold2);font-weight:700}
+.ph-c{font-size:.64rem;color:var(--t3);background:var(--c3);border-radius:10px;padding:2px 7px}
+.ph-r{margin-left:auto;display:flex;gap:5px}
+.pb{flex:1;overflow-y:auto;padding:9px 11px 14px}
+.pb::-webkit-scrollbar{width:2px}.pb::-webkit-scrollbar-thumb{background:var(--c5);border-radius:2px}
+
+/* STATS */
+.sg{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:12px}
+.sb2{background:var(--c1);border:1px solid var(--bdr);border-radius:var(--r);padding:11px;text-align:center}
+.sn{font-family:"Noto Sans Arabic",sans-serif;font-size:1.5rem;font-weight:700;line-height:1.2}
+.sl{font-size:.58rem;color:var(--t3);margin-top:1px}
+.br-row{display:flex;align-items:center;gap:5px;margin-bottom:5px}
+.br-l{font-size:.68rem;color:var(--t2);min-width:68px;text-align:right;font-family:"Noto Nastaliq Urdu",serif}
+.br-t{flex:1;height:6px;background:var(--c4);border-radius:3px;overflow:hidden}
+.br-f{height:100%;border-radius:3px;transition:width .5s ease}
+.br-n{font-size:.62rem;color:var(--t3);min-width:18px;font-family:"Noto Sans Arabic",sans-serif}
+
+/* WORKER ROW */
+.wr{background:var(--c1);border:1px solid var(--bdr);border-radius:var(--r);padding:10px;margin-bottom:7px;transition:border-color .13s}
+.wr:hover{border-color:var(--gold)}
+.wr-t{display:flex;align-items:center;gap:7px}
+.w-av{width:38px;height:38px;border-radius:50%;overflow:hidden;background:var(--c3);display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0}
+.w-av img{width:100%;height:100%;object-fit:cover}
+.w-info{flex:1;min-width:0}
+.w-nm{font-family:"Noto Nastaliq Urdu",serif;font-size:.84rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-sub{font-size:.62rem;color:var(--t3);margin-top:1px}
+.sd{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.sd-p{background:var(--or)}.sd-a{background:var(--gr)}.sd-b{background:var(--rd)}
+.wa{display:flex;gap:4px;margin-top:7px;flex-wrap:wrap}
+
+/* ORDER ROW */
+.or-row{background:var(--c1);border:1px solid var(--bdr);border-radius:var(--r);padding:10px;margin-bottom:7px}
+.or-h{display:flex;gap:6px;align-items:center;margin-bottom:7px}
+.or-info{flex:1;min-width:0}
+.or-t{font-family:"Noto Nastaliq Urdu",serif;font-size:.82rem;font-weight:600}
+.or-s{font-size:.6rem;color:var(--t3);margin-top:1px}
+.or-st{padding:2px 7px;border-radius:7px;font-size:.58rem;flex-shrink:0}
+.ost-p{background:var(--orb);color:var(--or);border:1px solid rgba(249,115,22,.2)}
+.ost-d{background:var(--grb);color:var(--gr);border:1px solid rgba(34,197,94,.2)}
+.or-amts{display:flex;gap:5px}
+.or-a{flex:1;background:var(--c2);border-radius:7px;padding:6px;text-align:center}
+.or-an{font-family:"Noto Sans Arabic",sans-serif;font-size:.8rem;font-weight:700}
+.or-al{font-size:.54rem;color:var(--t3)}
+
+/* FILTER CHIPS */
+.fc-row{display:flex;gap:5px;margin-bottom:8px;overflow-x:auto;flex-shrink:0}
+.fc-row::-webkit-scrollbar{display:none}
+.fc{background:var(--c2);border:1px solid var(--bdr);border-radius:12px;padding:3px 10px;font-size:.62rem;color:var(--t2);cursor:pointer;white-space:nowrap;transition:all .13s;flex-shrink:0}
+.fc.on{background:var(--gb);border-color:var(--gold);color:var(--gold2)}
+
+/* MODAL */
+.mbg{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:12px}
+.mbg.off{display:none}
+.modal{background:var(--c1);border:1.5px solid var(--bdr);border-radius:var(--r);padding:16px;max-width:350px;width:100%;position:relative;animation:pop .2s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+.mx{position:absolute;top:9px;left:9px;width:22px;height:22px;background:var(--c3);border:none;border-radius:50%;cursor:pointer;font-size:.7rem;color:var(--t3);display:flex;align-items:center;justify-content:center}
+.mx:hover{background:var(--rdb);color:var(--rd)}
+.m-t{font-family:"Noto Nastaliq Urdu",serif;font-size:.9rem;color:var(--gold2);text-align:center;margin-bottom:12px}
+.dr{display:flex;gap:5px;padding:6px 0;border-bottom:1px solid var(--c3)}
+.dr:last-of-type{border:none}
+.dk{font-size:.6rem;color:var(--t3);min-width:62px}
+.dv{font-family:"Noto Nastaliq Urdu",serif;font-size:.78rem;flex:1}
+
+/* FORM */
+.lbl{font-family:"Noto Nastaliq Urdu",serif;font-size:.74rem;color:var(--teal2);display:block;margin-bottom:3px}
+.inp{width:100%;background:var(--c2);border:1.5px solid var(--bdr);border-radius:var(--r2);padding:8px 10px;font-family:"Noto Nastaliq Urdu",serif;font-size:.82rem;color:var(--t1);direction:rtl;outline:none;transition:border-color .13s}
+.inp:focus{border-color:var(--gold)}.inp::placeholder{color:var(--t3)}
+.inp-ltr{direction:ltr;text-align:left;font-family:"Noto Sans Arabic",sans-serif}
+.fld{margin-bottom:9px}
+select.inp option{background:var(--c2)}
+
+/* BUTTONS */
+.btn{font-family:"Noto Sans Arabic",sans-serif;font-size:.7rem;padding:6px 11px;border-radius:6px;border:none;cursor:pointer;transition:all .13s;display:inline-flex;align-items:center;gap:4px;font-weight:500;white-space:nowrap}
+.bg2{background:linear-gradient(135deg,#15803d,var(--gr));color:#fff}
+.bg2:hover{transform:translateY(-1px)}
+.br{background:#991b1b;color:#fff}.br:hover{background:#b91c1c}
+.bo{background:var(--c2);color:var(--t2);border:1px solid var(--bdr)}.bo:hover{background:var(--c3)}
+.bt{background:linear-gradient(135deg,#0369a1,var(--teal));color:#fff;font-weight:700}
+.bgo{background:var(--gb);color:var(--gold2);border:1px solid var(--bdr2)}.bgo:hover{background:var(--g2)}
+.row{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+
+/* TOAST */
+.toast{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:var(--c2);color:var(--t1);padding:7px 14px;border-radius:18px;font-size:.7rem;z-index:9999;box-shadow:0 4px 18px rgba(0,0,0,.5);border:1px solid var(--bdr);animation:tin .22s cubic-bezier(.34,1.56,.64,1);display:flex;align-items:center;gap:5px;pointer-events:none;max-width:90vw}
+@keyframes tin{from{opacity:0;transform:translateX(-50%) translateY(10px) scale(.9)}}
+.empty{text-align:center;padding:28px 10px;color:var(--t3)}
+.ei{font-size:1.8rem;margin-bottom:7px}
+.ep{font-family:"Noto Nastaliq Urdu",serif;font-size:.78rem;line-height:1.8}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth-scr">
+  <div class="ac">
+    <div class="ac-ico">👑</div>
+    <div class="ac-t">ADMIN PANEL</div>
+    <div class="ac-sub">پہچان ایڈمن پینل<br>صرف ایڈمن داخل ہو سکتے ہیں</div>
+    <button class="gb" onclick="aLogin()">
+      <svg width="17" height="17" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Google سے ایڈمن لاگ ان
+    </button>
+    <div class="err" id="err"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div id="tb">
+    <span>👑</span>
+    <span class="tb-t">PEHCHAN</span>
+    <span class="adm-badge">ADMIN</span>
+    <div class="tb-r">
+      <span class="tb-nm" id="adm-nm"></span>
+      <div class="ib" onclick="if(confirm('لاگ آؤٹ؟'))auth.signOut()">🚪</div>
+    </div>
+  </div>
+  <div id="body">
+    <div id="sb">
+      <div class="sbb on" id="sb0" onclick="sp(0)">📊<span>ڈیش</span></div>
+      <div class="sbb" id="sb1" onclick="sp(1)">⏳<span>درخواست</span></div>
+      <div class="sbb" id="sb2" onclick="sp(2)">✅<span>منظور</span></div>
+      <div class="sbb" id="sb3" onclick="sp(3)">📋<span>آرڈر</span></div>
+      <div class="sb-d"></div>
+      <div class="sbb" id="sb4" onclick="sp(4)">👥<span>سب</span></div>
+      <div class="sbb" id="sb5" onclick="sp(5)">🗂️<span>زمرہ</span></div>
+      <div class="sbb" id="sb6" onclick="sp(6)">⚙️<span>سیٹنگ</span></div>
+    </div>
+    <div id="content">
+
+      <!-- 0: DASHBOARD -->
+      <div class="pane on" id="p0">
+        <div class="ph"><div class="ph-t">📊 ڈیش بورڈ</div></div>
+        <div class="pb">
+          <div class="sg">
+            <div class="sb2"><div class="sn" style="color:var(--teal2)" id="d-total">0</div><div class="sl">کل ہنرمند</div></div>
+            <div class="sb2"><div class="sn" style="color:var(--or)" id="d-pend">0</div><div class="sl">زیر التواء</div></div>
+            <div class="sb2"><div class="sn" style="color:var(--gr)" id="d-ords">0</div><div class="sl">کل رابطے</div></div>
+            <div class="sb2"><div class="sn" style="color:var(--gold2)" id="d-cont">0</div><div class="sl">کل رابطے</div></div>
+          </div>
+          <div style="background:var(--c1);border:1px solid var(--bdr);border-radius:var(--r);padding:11px;margin-bottom:9px">
+            <div style="font-family:'Noto Nastaliq Urdu',serif;font-size:.82rem;color:var(--gold2);margin-bottom:8px">📈 زمرہ وار</div>
+            <div id="cat-chart"></div>
+          </div>
+          <div style="background:var(--c1);border:1px solid var(--bdr);border-radius:var(--r);padding:11px">
+            <div style="font-family:'Noto Nastaliq Urdu',serif;font-size:.82rem;color:var(--gold2);margin-bottom:8px">📲 حالیہ رابطے</div>
+            <div id="rec-comm"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1: PENDING -->
+      <div class="pane" id="p1">
+        <div class="ph"><div class="ph-t">⏳ زیر التواء</div><div class="ph-c" id="pc1">0</div></div>
+        <div class="pb" id="p1-list"></div>
+      </div>
+
+      <!-- 2: APPROVED -->
+      <div class="pane" id="p2">
+        <div class="ph">
+          <div class="ph-t">✅ منظور شدہ</div><div class="ph-c" id="pc2">0</div>
+          <div class="ph-r"><input style="background:var(--c2);border:1px solid var(--bdr);border-radius:14px;padding:4px 10px;font-size:.68rem;color:var(--t1);outline:none;direction:rtl;width:110px" placeholder="🔍 تلاش..." oninput="filterAppr(this.value)"></div>
+        </div>
+        <div class="pb" id="p2-list"></div>
+      </div>
+
+      <!-- 3: ORDERS -->
+      <div class="pane" id="p3">
+        <div class="ph"><div class="ph-t">📊 رابطے / Contacts</div><div class="ph-c" id="pc3">0</div></div>
+        <div class="pb">
+          <div class="fc-row">
+            <div class="fc on" onclick="fOrd('all',this)">سب</div>
+            <div class="fc" onclick="fOrd('pending',this)">⏳ زیر التواء</div>
+            <div class="fc" onclick="fOrd('done',this)">✅ مکمل</div>
+          </div>
+          <div id="p3-list"></div>
+        </div>
+      </div>
+
+      <!-- 4: ALL WORKERS -->
+      <div class="pane" id="p4">
+        <div class="ph"><div class="ph-t">👥 تمام ہنرمند</div><div class="ph-c" id="pc4">0</div></div>
+        <div class="pb">
+          <div class="fc-row">
+            <div class="fc on" onclick="fAll('all',this)">سب</div>
+            <div class="fc" onclick="fAll('approved',this)">✅</div>
+            <div class="fc" onclick="fAll('pending',this)">⏳</div>
+            <div class="fc" onclick="fAll('blocked',this)">❌</div>
+          </div>
+          <div id="p4-list"></div>
+        </div>
+      </div>
+
+      <!-- 5: CATEGORIES -->
+      <div class="pane" id="p5">
+        <div class="ph"><div class="ph-t">🗂️ زمرے</div><div class="ph-r"><button class="btn bt" onclick="openCatModal()">+ نیا</button></div></div>
+        <div class="pb" id="p5-list"></div>
+      </div>
+
+      <!-- 6: SETTINGS -->
+      <div class="pane" id="p6">
+        <div class="ph"><div class="ph-t">⚙️ سیٹنگز</div></div>
+        <div class="pb">
+          <div style="background:var(--c1);border:1px solid var(--bdr);border-radius:var(--r);padding:12px;margin-bottom:9px">
+            <div style="font-family:'Noto Nastaliq Urdu',serif;font-size:.82rem;color:var(--gold2);margin-bottom:10px">📊 پلیٹ فارم معلومات</div>
+            <div style="font-family:'Noto Nastaliq Urdu',serif;font-size:.75rem;color:var(--t3);line-height:1.9">
+              ✅ کوئی کمیشن نہیں<br>
+              ✅ براہ راست WhatsApp رابطہ<br>
+              ✅ تمام deals صارفین کے درمیان
+            </div>
+          </div>
+          <div style="background:var(--c1);border:1px solid var(--bdr);border-radius:var(--r);padding:12px;margin-bottom:9px">
+            <div style="font-family:'Noto Nastaliq Urdu',serif;font-size:.82rem;color:var(--gold2);margin-bottom:10px">📢 اعلان</div>
+            <div class="fld"><textarea class="inp" id="ann" rows="2" placeholder="تمام ممبران کو پیغام..."></textarea></div>
+            <button class="btn bt" onclick="sendAnn()">📤 بھیجیں</button>
+          </div>
+          <div style="background:var(--c1);border:1px solid var(--bdr);border-radius:var(--r);padding:12px">
+            <div style="font-family:'Noto Nastaliq Urdu',serif;font-size:.82rem;color:var(--gold2);margin-bottom:10px">📥 CSV Export</div>
+            <div class="row">
+              <button class="btn bo" onclick="expW()">ہنرمند</button>
+              <button class="btn bo" onclick="expO()">آرڈر</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- WORKER DETAIL MODAL -->
+<div class="mbg off" id="wm" onclick="if(event.target===this)this.classList.add('off')">
+  <div class="modal"><button class="mx" onclick="document.getElementById('wm').classList.add('off')">✕</button><div id="wm-c"></div></div>
+</div>
+
+<!-- CATEGORY MODAL -->
+<div class="mbg off" id="cm" onclick="if(event.target===this)this.classList.add('off')">
+  <div class="modal">
+    <button class="mx" onclick="document.getElementById('cm').classList.add('off')">✕</button>
+    <div class="m-t" id="cm-t">نیا زمرہ</div>
+    <div class="fld"><label class="lbl">نام *</label><input class="inp" id="cat-nm" placeholder="مثلاً: الیکٹریشن"></div>
+    <div class="fld"><label class="lbl">آئیکن</label><input class="inp" id="cat-ico" placeholder="⚡"></div>
+    <div class="row">
+      <button class="btn bt" onclick="saveCat()" style="flex:1;justify-content:center;font-family:'Noto Nastaliq Urdu',serif">محفوظ</button>
+      <button class="btn bo" onclick="document.getElementById('cm').classList.add('off')">✕</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const FB={apiKey:"AIzaSyDkYpgORKXqZuDif96tKvEDD7YTLvOAXEo",authDomain:"pahchan-d9de7.firebaseapp.com",databaseURL:"https://pahchan-d9de7-default-rtdb.firebaseio.com",projectId:"pahchan-d9de7",storageBucket:"pahchan-d9de7.firebasestorage.app",messagingSenderId:"481819524603",appId:"1:481819524603:web:938c8a50cfef514fed5f5e"};
+
+// ⚠️ اپنا admin Gmail یہاں ڈالیں
+const ADMINS=["zahiropenstore@gmail.com"];
+
+firebase.initializeApp(FB);
+const auth=firebase.auth(), db=firebase.database();
+let workers=[], contacts=[], cats=[], ordFilter="all", allFilter="all", apprSrch="", editCatId=null;
+
+auth.onAuthStateChanged(u=>{
+  if(u){
+    // First admin login: register this email as admin
+    if(ADMINS[0]==="your-email@gmail.com"||ADMINS.includes(u.email)){
+      document.getElementById("auth-scr").style.display="none";
+      document.getElementById("app").classList.add("on");
+      document.getElementById("adm-nm").textContent=u.displayName||u.email;
+      db.ref("config/adminEmail").set(u.email);
+      loadAll();
+    }else{
+      showErr("رسائی نہیں ملی: "+u.email);
+      auth.signOut();
+    }
+  }else{
+    document.getElementById("auth-scr").style.display="flex";
+    document.getElementById("app").classList.remove("on");
+  }
+});
+function aLogin(){
+  const provider=new firebase.auth.GoogleAuthProvider();
+  auth.signInWithPopup(provider).catch(e=>{
+    if(e.code==="auth/popup-blocked"||e.code==="auth/popup-closed-by-user"||e.code==="auth/cancelled-popup-request"){
+      auth.signInWithRedirect(provider);
+    } else {
+      showErr(e.message);
+    }
+  });
+}
+auth.getRedirectResult().then(r=>{}).catch(e=>{if(e.message)showErr(e.message);});
+function showErr(m){const e=document.getElementById("err");e.textContent=m;e.style.display="block";}
+
+function loadAll(){
+  db.ref("workers").on("value",s=>{workers=[];s.forEach(c=>workers.push({id:c.key,...c.val()}));renderAll();});
+  db.ref("contacts").on("value",s=>{contacts=[];s.forEach(c=>contacts.push({id:c.key,...c.val()}));renderOrds();updDash();});
+  db.ref("categories").on("value",s=>{cats=[];s.forEach(c=>cats.push({id:c.key,...c.val()}));renderCats5();});
+  db.ref("config/commission").on("value",s=>{if(s.val())commPct=s.val();document.getElementById("cfg-c").value=commPct;});
+}
+
+function renderAll(){
+  const pend=workers.filter(w=>w.status==="pending");
+  const appr=workers.filter(w=>w.status==="approved");
+  document.getElementById("pc1").textContent=pend.length;
+  document.getElementById("pc2").textContent=appr.length;
+  document.getElementById("pc4").textContent=workers.length;
+  renderPend(pend);renderAppr(appr);renderAll4();updDash();
+}
+
+function wRow(w,actions=true){
+  const cat=cats.find(c=>c.id===w.catId);
+  const sc=w.status==="approved"?"sd-a":w.status==="blocked"?"sd-b":"sd-p";
+  const av=w.photo?`<img src="${w.photo}" alt="">`:"👷";
+  return `<div class="wr">
+    <div class="wr-t">
+      <div class="w-av">${av}</div>
+      <div class="w-info">
+        <div class="w-nm">${w.name||"ہنرمند"}</div>
+        <div class="w-sub">${cat?cat.icon+" "+cat.name:""} • ${w.city||""} • Rs.${w.rate||"?"}</div>
+        <div class="w-sub">${w.email||""}</div>
+      </div>
+      <div class="sd ${sc}"></div>
+    </div>
+    ${actions?`<div class="wa">
+      ${w.status!=="approved"?`<button class="btn bg2" onclick="setS('${w.id}','approved')">✅ منظور</button>`:""}
+      ${w.status!=="blocked"?`<button class="btn br" onclick="setS('${w.id}','blocked')">❌ بلاک</button>`:""}
+      ${w.status==="blocked"?`<button class="btn bo" onclick="setS('${w.id}','approved')">🔓</button>`:""}
+      <button class="btn bgo" onclick="showWM('${w.id}')">👁️</button>
+      <button class="btn br" onclick="delW('${w.id}','${(w.name||"").replace(/'/g,"")}')">🗑️</button>
+    </div>`:""}
+  </div>`;
+}
+
+function renderPend(list){document.getElementById("p1-list").innerHTML=list.length?list.map(w=>wRow(w)).join(""):emp("✅","کوئی زیر التواء درخواست نہیں");}
+function renderAppr(list){const f=apprSrch?list.filter(w=>w.name?.includes(apprSrch)||w.city?.includes(apprSrch)):list;document.getElementById("p2-list").innerHTML=f.length?f.map(w=>wRow(w)).join(""):emp("🔍","کوئی نتیجہ نہیں");}
+function filterAppr(q){apprSrch=q;renderAppr(workers.filter(w=>w.status==="approved"));}
+function renderAll4(){let list=workers;if(allFilter!=="all")list=list.filter(w=>w.status===allFilter);document.getElementById("p4-list").innerHTML=list.length?list.map(w=>wRow(w)).join(""):emp("👥","کوئی نہیں");}
+function fAll(f,el){allFilter=f;document.querySelectorAll("#p4 .fc").forEach(c=>c.classList.remove("on"));el.classList.add("on");renderAll4();}
+async function setS(id,s){await db.ref("workers/"+id).update({status:s,updatedAt:Date.now()});toast(s==="approved"?"✅ منظور":s==="blocked"?"❌ بلاک":"🔓 بحال");}
+async function delW(id,nm){if(!confirm(`"${nm}" حذف کریں؟`))return;await db.ref("workers/"+id).remove();toast("🗑️ حذف");}
+
+function showWM(id){
+  const w=workers.find(x=>x.id===id);if(!w)return;
+  const cat=cats.find(c=>c.id===w.catId);
+  const wOrds=orders.filter(o=>o.workerId===id);
+  const totComm=wOrds.filter(o=>o.status==="done").reduce((s,o)=>s+(o.commission||0),0);
+  document.getElementById("wm-c").innerHTML=`
+    <div class="m-t">${w.name||"ہنرمند"}</div>
+    <div style="text-align:center;margin-bottom:10px">
+      <div style="width:58px;height:58px;border-radius:50%;margin:0 auto 7px;overflow:hidden;background:var(--c3);display:flex;align-items:center;justify-content:center;font-size:1.6rem;border:2px solid var(--bdr2)">${w.photo?`<img src="${w.photo}" style="width:100%;height:100%;object-fit:cover">`:"👷"}</div>
+      <div style="font-size:.7rem;color:var(--teal2)">${cat?cat.icon+" "+cat.name:""}</div>
+    </div>
+    ${[["📧","Email",w.email||"—"],["📱","WhatsApp",w.whatsapp||"—"],["📍","شہر",w.city||"—"],["💰","ریٹ","Rs."+(w.rate||"?")+"/"+w.rateType],["📊","حیثیت",w.status||"—"],["⭐","ریٹنگ",(w.avgRating||0)+" ("+w.reviewCount+")"],[" 📋","آرڈر",wOrds.length],["💸","کمیشن","Rs."+totComm]].map(([i,k,v])=>`<div class="dr"><div class="dk">${i} ${k}</div><div class="dv">${v}</div></div>`).join("")}
+    <div class="row" style="margin-top:10px">
+      ${w.status!=="approved"?`<button class="btn bg2" onclick="setS('${w.id}','approved');document.getElementById('wm').classList.add('off')">✅ منظور</button>`:""}
+      ${w.status!=="blocked"?`<button class="btn br" onclick="setS('${w.id}','blocked');document.getElementById('wm').classList.add('off')">❌ بلاک</button>`:""}
+    </div>`;
+  document.getElementById("wm").classList.remove("off");
+}
+
+function renderOrds(){
+  let list=[...contacts].reverse();
+  document.getElementById("pc3").textContent=contacts.length;
+  if(!list.length){document.getElementById("p3-list").innerHTML=emp("📊","ابھی کوئی رابطہ نہیں");return;}
+  document.getElementById("p3-list").innerHTML=list.map(c=>`
+    <div class="or-row">
+      <div class="or-h">
+        <div style="width:34px;height:34px;border-radius:50%;background:var(--c3);display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0">📲</div>
+        <div class="or-info">
+          <div class="or-t">${c.workerName||"ہنرمند"} ← ${c.clientName||"کلائنٹ"}</div>
+          <div class="or-s">${c.desc?(c.desc.slice(0,45)+"..."):""} • ${new Date(c.createdAt).toLocaleDateString("ur-PK")}</div>
+        </div>
+        <span style="font-size:.62rem;color:var(--gr);background:var(--grb);border:1px solid rgba(34,197,94,.2);padding:2px 7px;border-radius:8px;flex-shrink:0">✅ رابطہ</span>
+      </div>
+    </div>`).join("");
+}
+function fOrd(f,el){document.querySelectorAll("#p3 .fc").forEach(c=>c.classList.remove("on"));el.classList.add("on");renderOrds();}
+
+function updDash(){
+  const appr=workers.filter(w=>w.status==="approved").length;
+  const pend=workers.filter(w=>w.status==="pending").length;
+  document.getElementById("d-total").textContent=appr;
+  document.getElementById("d-pend").textContent=pend;
+  document.getElementById("d-ords").textContent=contacts.length;
+  document.getElementById("d-cont").textContent=contacts.length;
+  // chart - categories
+  const cm={};workers.filter(w=>w.status==="approved").forEach(w=>{const c=cats.find(x=>x.id===w.catId);const n=c?c.icon+" "+c.name:"دیگر";cm[n]=(cm[n]||0)+1;});
+  const sorted=Object.entries(cm).sort((a,b)=>b[1]-a[1]).slice(0,7);
+  const mx=sorted[0]?.[1]||1;
+  document.getElementById("cat-chart").innerHTML=sorted.map(([k,v])=>`<div class="br-row"><div class="br-l">${k}</div><div class="br-t"><div class="br-f" style="width:${v/mx*100}%;background:linear-gradient(90deg,var(--teal),var(--teal2))"></div></div><div class="br-n">${v}</div></div>`).join("")||`<div class="empty" style="padding:12px"><div class="ep">ڈیٹا نہیں</div></div>`;
+  // recent contacts
+  const rc=[...contacts].sort((a,b)=>b.createdAt-a.createdAt).slice(0,5);
+  document.getElementById("rec-comm").innerHTML=rc.length?rc.map(c=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--c3)"><div><div style="font-family:'Noto Nastaliq Urdu',serif;font-size:.75rem">${c.workerName||"—"} ← ${c.clientName||"—"}</div><div style="font-size:.58rem;color:var(--t3)">${new Date(c.createdAt).toLocaleDateString("ur-PK")}</div></div><span style="font-size:.62rem;color:var(--gr);background:var(--grb);padding:2px 7px;border-radius:8px">📲 رابطہ</span></div>`).join(""):`<div class="empty" style="padding:12px"><div class="ep">ابھی کوئی رابطہ نہیں</div></div>`;
+}
+
+// CATEGORIES
+function renderCats5(){
+  document.getElementById("p5-list").innerHTML=cats.map(c=>`
+    <div style="background:var(--c1);border:1px solid var(--bdr);border-radius:var(--r);padding:10px;margin-bottom:7px;display:flex;align-items:center;gap:8px">
+      <div style="font-size:1.4rem">${c.icon||"⭐"}</div>
+      <div style="flex:1;font-family:'Noto Nastaliq Urdu',serif;font-size:.86rem">${c.name}</div>
+      <div style="font-size:.62rem;color:var(--t3)">${workers.filter(w=>w.catId===c.id).length} ہنرمند</div>
+      <button class="btn bo" onclick="editCat('${c.id}','${c.name}','${c.icon||""}')">✏️</button>
+      <button class="btn br" onclick="delCat('${c.id}','${c.name}')">🗑️</button>
+    </div>`).join("")+`<button class="btn bt" onclick="openCatModal()" style="width:100%;justify-content:center;margin-top:4px;font-family:'Noto Nastaliq Urdu',serif">+ نیا زمرہ</button>`;
+}
+function openCatModal(){editCatId=null;document.getElementById("cat-nm").value="";document.getElementById("cat-ico").value="";document.getElementById("cm-t").textContent="نیا زمرہ";document.getElementById("cm").classList.remove("off");}
+function editCat(id,nm,ico){editCatId=id;document.getElementById("cat-nm").value=nm;document.getElementById("cat-ico").value=ico;document.getElementById("cm-t").textContent="زمرہ ترمیم";document.getElementById("cm").classList.remove("off");}
+async function saveCat(){
+  const nm=document.getElementById("cat-nm").value.trim();const ico=document.getElementById("cat-ico").value.trim()||"⭐";
+  if(!nm){toast("نام لکھیں","❌");return;}
+  if(editCatId)await db.ref("categories/"+editCatId).update({name:nm,icon:ico});
+  else await db.ref("categories").push({name:nm,icon:ico,createdAt:Date.now()});
+  document.getElementById("cm").classList.add("off");toast("✅ محفوظ");
+}
+async function delCat(id,nm){if(!confirm(`"${nm}" حذف؟`))return;await db.ref("categories/"+id).remove();toast("🗑️ حذف");}
+
+// SETTINGS
+
+async function sendAnn(){const t=document.getElementById("ann").value.trim();if(!t){toast("پیغام لکھیں","❌");return;}await db.ref("announcements").push({text:t,createdAt:Date.now()});document.getElementById("ann").value="";toast("📢 بھیج دیا");}
+
+// EXPORT
+function expW(){const h=["نام","ای میل","WhatsApp","شہر","مہارت","حیثیت","ریٹنگ"];const r=workers.map(w=>[w.name||"",w.email||"",w.whatsapp||"",w.city||"",w.title||"",w.status||"",w.avgRating||0].map(v=>'"'+v+'"').join(","));dl("workers.csv","﻿"+[h.join(","),...r].join("
+"));}
+function expO(){const h=["ہنرمند","کلائنٹ","کام","کل","کمیشن","حیثیت"];const r=orders.map(o=>[o.workerName||"",o.clientName||"",o.desc||"",o.amount||0,o.commission||0,o.status||""].map(v=>'"'+v+'"').join(","));dl("orders.csv","﻿"+[h.join(","),...r].join("
+"));}
+function dl(n,c){const a=document.createElement("a");a.download=n;a.href=URL.createObjectURL(new Blob([c],{type:"text/csv;charset=utf-8;"}));a.click();}
+
+// HELPERS
+function sp(i){document.querySelectorAll(".pane").forEach((p,j)=>p.classList.toggle("on",i===j));document.querySelectorAll(".sbb").forEach((b,j)=>b.classList.toggle("on",i===j));}
+function emp(ico,txt){return `<div class="empty"><div class="ei">${ico}</div><div class="ep">${txt}</div></div>`;}
+function toast(msg,ico="✅"){const ex=document.querySelector(".toast");if(ex)ex.remove();const t=document.createElement("div");t.className="toast";t.innerHTML=`<span>${ico}</span><span>${msg}</span>`;document.body.appendChild(t);setTimeout(()=>{t.style.opacity="0";t.style.transition="opacity .3s";setTimeout(()=>t.remove(),320)},2700);}
+</script>
+</body>
+</html>
